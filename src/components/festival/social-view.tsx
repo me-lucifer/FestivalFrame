@@ -300,7 +300,7 @@ export function SocialView({ friends, setFriends, messageBubbles, onAddNotificat
         )}
       </div>
       <Sheet open={!!selectedFriend} onOpenChange={(isOpen) => !isOpen && setSelectedFriend(null)}>
-        <SheetContent side="bottom" className="rounded-t-2xl max-h-[90%] p-0 bg-card border-none">
+        <SheetContent side="bottom" className="rounded-t-2xl max-h-[85vh] p-0 bg-card border-none overflow-y-auto">
             {selectedFriend && <FriendDetailSheet 
                 friend={selectedFriend}
                 onClose={() => setSelectedFriend(null)}

@@ -43,7 +43,7 @@ export function PoiCard({ poi, isFavorite, onToggleFavorite }: PoiCardProps) {
                 )}
                 <p className="text-foreground/90">{poi.description}</p>
                 
-                <div className="flex items-center gap-6 text-sm text-muted-foreground border-t border-b py-3">
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted-foreground border-t border-b py-3">
                     <div className="flex items-center gap-2">
                         <Clock className="w-4 h-4" />
                         <span>{poi.hours}</span>

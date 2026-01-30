@@ -304,7 +304,7 @@ export function MapView({
                 </Button>
             </div>
 
-            <SheetContent side="bottom" className="rounded-t-2xl p-0 max-h-[80vh] overflow-y-auto bg-transparent border-none">
+            <SheetContent side="bottom" className="rounded-t-2xl p-0 max-h-[85vh] overflow-y-auto bg-transparent border-none">
                 {selectedItem && (isPoi(selectedItem) ? (
                     <PoiCard 
                       poi={selectedItem}

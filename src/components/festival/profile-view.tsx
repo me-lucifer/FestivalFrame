@@ -4,6 +4,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
+import { Separator } from "@/components/ui/separator";
 import { Settings, Shield, Star } from "lucide-react";
 
 const profileAvatar = PlaceHolderImages.find(p => p.id === 'profile-avatar');
@@ -37,13 +38,14 @@ export function ProfileView({ onShowFavorites }: ProfileViewProps) {
             <h1 className="text-2xl font-bold">Casey</h1>
             <p className="text-muted-foreground">Joined 2023</p>
         </div>
-        <div className="flex gap-4 pt-2">
+        <div className="flex items-center gap-6 pt-4">
             <div className="text-center">
-                <p className="text-xl font-bold">12</p>
+                <p className="text-2xl font-bold">12</p>
                 <p className="text-sm text-muted-foreground">Friends</p>
             </div>
+            <Separator orientation="vertical" className="h-10 bg-border/50" />
             <div className="text-center">
-                <p className="text-xl font-bold">5</p>
+                <p className="text-2xl font-bold">5</p>
                 <p className="text-sm text-muted-foreground">Events</p>
             </div>
         </div>

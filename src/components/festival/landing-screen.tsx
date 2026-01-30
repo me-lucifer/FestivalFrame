@@ -25,7 +25,7 @@ export function LandingScreen({ onEnter }: LandingScreenProps) {
       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
       
       <div className="relative z-10 p-8 flex justify-end">
-        <div className="p-3 bg-white/20 backdrop-blur-sm rounded-lg border border-white/30">
+        <div className="p-3 bg-black/20 backdrop-blur-sm rounded-lg border border-white/30">
           <QrCode className="h-6 w-6 text-white" />
         </div>
       </div>
