@@ -1,3 +1,5 @@
+'use client';
+
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -6,13 +8,24 @@ import { Settings, Shield, Star } from "lucide-react";
 
 const profileAvatar = PlaceHolderImages.find(p => p.id === 'profile-avatar');
 
+type ProfileViewProps = {
+  onShowFavorites: () => void;
+};
+
 const menuItems = [
-    { icon: Star, label: "My Reviews", "aria-label": "My Reviews" },
+    { icon: Star, label: "My Favorites", "aria-label": "My Favorites" },
     { icon: Settings, label: "Settings", "aria-label": "Settings" },
     { icon: Shield, label: "Help & Support", "aria-label": "Help & Support" },
 ]
 
-export function ProfileView() {
+export function ProfileView({ onShowFavorites }: ProfileViewProps) {
+  const handleItemClick = (label: string) => {
+    if (label === 'My Favorites') {
+      onShowFavorites();
+    }
+    // Handle other clicks later if needed
+  }
+
   return (
     <div className="bg-slate-100 dark:bg-neutral-950 min-h-full">
       <div className="p-8 flex flex-col items-center gap-4 bg-card pb-12 rounded-b-3xl shadow-sm">
@@ -42,7 +55,7 @@ export function ProfileView() {
                 <ul className="space-y-1">
                     {menuItems.map(item => (
                          <li key={item.label}>
-                            <Button variant="ghost" className="w-full justify-start h-12 text-md gap-3 px-4">
+                            <Button variant="ghost" className="w-full justify-start h-12 text-md gap-3 px-4" onClick={() => handleItemClick(item.label)}>
                                <item.icon className="w-5 h-5 text-muted-foreground"/>
                                <span>{item.label}</span>
                             </Button>

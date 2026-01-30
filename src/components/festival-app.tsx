@@ -17,9 +17,11 @@ import { ReportStep3Screen } from './festival/report/report-step3-screen';
 import { ReportConfirmationScreen } from './festival/report/report-confirmation-screen';
 import { ReportRateLimitScreen } from './festival/report/report-rate-limit-screen';
 import { NotificationDetailScreen } from './festival/notification-detail-screen';
+import { FavoritesScreen } from './festival/favorites-screen';
 import type { LucideIcon } from 'lucide-react';
-import { Zap, Utensils, Users, UserPlus } from 'lucide-react';
+import { Zap, Utensils, UserPlus } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
+import { pois } from '@/lib/pois';
 
 export type ReportType = 'Help Needed' | 'Crowd Danger' | 'Lost/Found';
 export type Report = {
@@ -42,7 +44,7 @@ export type Notification = {
   read: boolean;
 };
 
-type AppScreen = 'landing' | 'continue' | 'signup' | 'profile-setup' | 'permissions' | 'main' | 'reporting-step-1' | 'reporting-step-2' | 'reporting-step-3' | 'reporting-confirmation' | 'reporting-rate-limit' | 'notification-detail';
+type AppScreen = 'landing' | 'continue' | 'signup' | 'profile-setup' | 'permissions' | 'main' | 'reporting-step-1' | 'reporting-step-2' | 'reporting-step-3' | 'reporting-confirmation' | 'reporting-rate-limit' | 'notification-detail' | 'favorites';
 
 export type MessageBubble = {
   id: string;
@@ -145,7 +147,7 @@ export function FestivalApp() {
   const [screen, setScreen] = useState<AppScreen>('landing');
   const [activeTab, setActiveTab] = useState<Tab>('map');
   const [isLocationPermissionGranted, setIsLocationPermissionGranted] = useState(false);
-  const [favoritedPois, setFavoritedPois] = useState<Set<string>>(new Set());
+  const [favoritedPois, setFavoritedPois] = useState<Set<string>>(new Set(['main-stage', 'oasis-bar']));
   const [friends, setFriends] = useState<Friend[]>(initialFriends);
   const [messageBubbles, setMessageBubbles] = useState<MessageBubble[]>([]);
   const [reportInProgress, setReportInProgress] = useState<Partial<Report>>({});
@@ -153,6 +155,7 @@ export function FestivalApp() {
   const [lastReportTimestamp, setLastReportTimestamp] = useState<number | null>(null);
   const [notifications, setNotifications] = useState<Notification[]>(initialNotifications);
   const [selectedNotification, setSelectedNotification] = useState<Notification | null>(null);
+  const [poiToSelect, setPoiToSelect] = useState<string | null>(null);
   
   const unreadNotificationCount = useMemo(() => notifications.filter(n => !n.read).length, [notifications]);
 
@@ -235,6 +238,12 @@ export function FestivalApp() {
     setScreen('main');
   };
 
+  const handleSelectFavorite = (poiId: string) => {
+    setPoiToSelect(poiId);
+    setScreen('main');
+    setActiveTab('map');
+  };
+
   const mainAppContent = useMemo(() => {
     switch (activeTab) {
       case 'map':
@@ -249,6 +258,8 @@ export function FestivalApp() {
           submittedReport={submittedReport}
           onClearSubmittedReport={() => setSubmittedReport(null)}
           onAddNotification={handleAddNotification}
+          poiToSelect={poiToSelect}
+          onPoiSelected={() => setPoiToSelect(null)}
         />;
       case 'social':
         return <SocialView 
@@ -264,7 +275,7 @@ export function FestivalApp() {
           onMarkAllAsRead={handleMarkAllAsRead}
         />;
       case 'profile':
-        return <ProfileView />;
+        return <ProfileView onShowFavorites={() => setScreen('favorites')} />;
       default:
         return <MapView 
           isLocationPermissionGranted={isLocationPermissionGranted}
@@ -277,9 +288,11 @@ export function FestivalApp() {
           submittedReport={submittedReport}
           onClearSubmittedReport={() => setSubmittedReport(null)}
           onAddNotification={handleAddNotification}
+          poiToSelect={poiToSelect}
+          onPoiSelected={() => setPoiToSelect(null)}
         />;
     }
-  }, [activeTab, isLocationPermissionGranted, favoritedPois, friends, messageBubbles, submittedReport, notifications]);
+  }, [activeTab, isLocationPermissionGranted, favoritedPois, friends, messageBubbles, submittedReport, notifications, poiToSelect]);
   
   const content = useMemo(() => {
     switch (screen) {
@@ -341,7 +354,14 @@ export function FestivalApp() {
         return <NotificationDetailScreen
             notification={selectedNotification!}
             onBack={handleBackFromNotificationDetail}
-        />
+        />;
+      case 'favorites':
+        return <FavoritesScreen
+          onBack={() => { setActiveTab('profile'); setScreen('main'); }}
+          favoritedPois={favoritedPois}
+          allPois={pois}
+          onSelectFavorite={handleSelectFavorite}
+        />;
       case 'main':
         return (
           <div className="flex flex-col h-full bg-white dark:bg-neutral-900">
@@ -354,7 +374,7 @@ export function FestivalApp() {
       default:
         return <LandingScreen onEnter={() => setScreen('continue')} />;
     }
-  }, [screen, activeTab, mainAppContent, lastReportTimestamp, selectedNotification, unreadNotificationCount]);
+  }, [screen, activeTab, mainAppContent, lastReportTimestamp, selectedNotification, unreadNotificationCount, favoritedPois]);
 
   return content;
 }

@@ -6,7 +6,7 @@ import { PlaceHolderImages, type ImagePlaceholder } from "@/lib/placeholder-imag
 import { Star, Navigation, Share2, Clock, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
-import type { POI } from "./map-view";
+import type { POI } from "@/lib/pois";
 
 type PoiCardProps = {
   poi: POI;
