@@ -27,45 +27,8 @@ export type Friend = {
   handle: string;
   avatarId: string;
   status: SharingStatus;
+  position?: { top: string; left: string };
 };
-
-const initialFriends: Friend[] = [
-  {
-    id: 'friend-1',
-    name: "Alex Domingo",
-    handle: "@alexd",
-    avatarId: "social-avatar-1",
-    status: { status: 'On' },
-  },
-  {
-    id: 'friend-2',
-    name: "Maria Chen",
-    handle: "@mariachen",
-    avatarId: "social-avatar-2",
-    status: { status: 'Temporary', expires: Date.now() + 1000 * 60 * 45 }, // 45 minutes from now
-  },
-  {
-    id: 'friend-3',
-    name: "Sam Jones",
-    handle: "@samj",
-    avatarId: "social-avatar-3",
-    status: { status: 'Off' },
-  },
-  {
-    id: 'friend-4',
-    name: "Jessie Lee",
-    handle: "@jesslee",
-    avatarId: "social-avatar-4",
-    status: { status: 'On' },
-  },
-    {
-    id: 'friend-5',
-    name: "Tom Williams",
-    handle: "@tomw",
-    avatarId: "social-avatar-5",
-    status: { status: 'Off' },
-  },
-];
 
 const getAvatar = (id: string): ImagePlaceholder | undefined => PlaceHolderImages.find(p => p.id === id);
 
@@ -189,8 +152,12 @@ function FriendDetailSheet({ friend, onStatusChange, onClose }: { friend: Friend
     );
 }
 
-export function SocialView() {
-  const [friends, setFriends] = useState<Friend[]>([]);
+type SocialViewProps = {
+  friends: Friend[];
+  setFriends: React.Dispatch<React.SetStateAction<Friend[]>>;
+};
+
+export function SocialView({ friends, setFriends }: SocialViewProps) {
   const [selectedFriend, setSelectedFriend] = useState<Friend | null>(null);
   const [isAddingFriend, setIsAddingFriend] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
