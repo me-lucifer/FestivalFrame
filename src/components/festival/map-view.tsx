@@ -6,11 +6,12 @@ import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Sheet, SheetContent } from "@/components/ui/sheet";
-import { MapPin, Layers, Search, Flag, ChevronDown, Music, Utensils, Info, Beer, HeartPulse, Camera, Crown, DoorOpen, PersonStanding, Store } from "lucide-react";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { MapPin, Layers, Search, Flag, ChevronDown, Music, Utensils, HeartPulse, Camera, Crown, DoorOpen, PersonStanding, Store, Beer } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { PoiCard } from "./poi-card";
 import { cn } from "@/lib/utils";
+import { MapLayers } from "./map-layers";
 
 const mapImage = PlaceHolderImages.find(p => p.id === 'festival-map');
 
@@ -145,19 +146,25 @@ type MapViewProps = {
 
 export function MapView({ isLocationPermissionGranted, favoritedPois, onToggleFavorite }: MapViewProps) {
   const [selectedPoi, setSelectedPoi] = useState<POI | null>(null);
+  const [isLayersSheetOpen, setIsLayersSheetOpen] = useState(false);
+  
+  const [showPois, setShowPois] = useState(true);
+  const [showFriends, setShowFriends] = useState(true);
+  const [showZones, setShowZones] = useState(false);
+  const [mapMode, setMapMode] = useState<'day' | 'night'>('day');
 
   const handlePoiClick = (poi: POI) => {
     setSelectedPoi(poi);
   };
 
-  const handleSheetChange = (open: boolean) => {
+  const handlePoiSheetChange = (open: boolean) => {
     if (!open) {
       setSelectedPoi(null);
     }
   }
 
   return (
-    <Sheet open={!!selectedPoi} onOpenChange={handleSheetChange}>
+    <Sheet open={!!selectedPoi} onOpenChange={handlePoiSheetChange}>
         <div className="relative w-full h-full bg-slate-200 dark:bg-neutral-800">
             {/* Map Background with subtle texture */}
             <div 
@@ -171,7 +178,10 @@ export function MapView({ isLocationPermissionGranted, favoritedPois, onToggleFa
                     alt={mapImage.description}
                     data-ai-hint={mapImage.imageHint}
                     fill
-                    className="object-cover opacity-60"
+                    className={cn(
+                        "object-cover transition-all duration-500",
+                        mapMode === 'day' ? 'opacity-60' : 'opacity-20 grayscale'
+                    )}
                 />
             ) : (
                 <div className="flex items-center justify-center h-full bg-muted">
@@ -180,12 +190,15 @@ export function MapView({ isLocationPermissionGranted, favoritedPois, onToggleFa
             )}
             
             {/* Gradient overlay */}
-            <div className="absolute inset-0 bg-gradient-to-t from-background/30 via-transparent to-background/30" />
+            <div className={cn(
+                "absolute inset-0 transition-all duration-500",
+                mapMode === 'day' ? 'bg-gradient-to-t from-background/30 via-transparent to-background/30' : 'bg-gradient-to-t from-black/70 via-black/10 to-transparent'
+            )} />
 
 
             {/* POIs and User Marker */}
             <div className="absolute inset-0">
-                {pois.map(poi => (
+                {showPois && pois.map(poi => (
                     <button 
                         key={poi.id} 
                         className="absolute -translate-x-1/2 -translate-y-1/2" 
@@ -196,18 +209,24 @@ export function MapView({ isLocationPermissionGranted, favoritedPois, onToggleFa
                             <div className="p-2 bg-background rounded-full shadow-lg transition-transform group-hover:scale-110">
                                 <poi.icon className={cn("w-5 h-5", poi.iconColor)} />
                             </div>
-                             <span className="text-xs font-bold text-foreground bg-background/70 px-2 py-0.5 rounded-full shadow-sm">{poi.name}</span>
+                             <span className={cn(
+                                 "text-xs font-bold text-foreground bg-background/70 px-2 py-0.5 rounded-full shadow-sm",
+                                 mapMode === 'night' && "bg-neutral-900/80 text-white"
+                             )}>{poi.name}</span>
                         </div>
                     </button>
                 ))}
                 
-                {isLocationPermissionGranted && (
+                {isLocationPermissionGranted && showFriends && (
                     <div className="absolute -translate-x-1/2 -translate-y-1/2 animate-fade-in" style={{ top: userLocation.top, left: userLocation.left }}>
                         <div className="relative flex items-center justify-center w-8 h-8">
                              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75"></span>
                              <div className="relative w-4 h-4 rounded-full bg-primary border-2 border-white shadow-md" />
                         </div>
-                        <p className="text-xs font-bold text-center text-white bg-primary rounded-full px-2 py-0.5 mt-1 shadow-sm">You</p>
+                        <p className={cn(
+                            "text-xs font-bold text-center text-white bg-primary rounded-full px-2 py-0.5 mt-1 shadow-sm",
+                            mapMode === 'night' && "bg-blue-400"
+                        )}>You</p>
                     </div>
                 )}
             </div>
@@ -232,9 +251,25 @@ export function MapView({ isLocationPermissionGranted, favoritedPois, onToggleFa
                         <Button variant="secondary" size="icon" className="shadow-md h-10 w-10">
                             <Search className="h-5 w-5" />
                         </Button>
-                        <Button variant="secondary" size="icon" className="shadow-md h-10 w-10">
-                            <Layers className="h-5 w-5" />
-                        </Button>
+                        <Sheet open={isLayersSheetOpen} onOpenChange={setIsLayersSheetOpen}>
+                            <SheetTrigger asChild>
+                                <Button variant="secondary" size="icon" className="shadow-md h-10 w-10">
+                                    <Layers className="h-5 w-5" />
+                                </Button>
+                            </SheetTrigger>
+                            <SheetContent side="bottom" className="rounded-t-2xl p-0 bg-transparent border-none">
+                                <MapLayers 
+                                    showPois={showPois}
+                                    onShowPoisChange={setShowPois}
+                                    showFriends={showFriends}
+                                    onShowFriendsChange={setShowFriends}
+                                    showZones={showZones}
+                                    onShowZonesChange={setShowZones}
+                                    mapMode={mapMode}
+                                    onMapModeChange={setMapMode}
+                                />
+                            </SheetContent>
+                        </Sheet>
                     </div>
                 </div>
 
