@@ -15,6 +15,7 @@ import { ReportStep1Screen } from './festival/report/report-step1-screen';
 import { ReportStep2Screen } from './festival/report/report-step2-screen';
 import { ReportStep3Screen } from './festival/report/report-step3-screen';
 import { ReportConfirmationScreen } from './festival/report/report-confirmation-screen';
+import { ReportRateLimitScreen } from './festival/report/report-rate-limit-screen';
 
 export type ReportType = 'Help Needed' | 'Crowd Danger' | 'Lost/Found';
 export type Report = {
@@ -24,7 +25,7 @@ export type Report = {
   note?: string;
   timestamp: number;
 }
-type AppScreen = 'landing' | 'continue' | 'signup' | 'profile-setup' | 'permissions' | 'main' | 'reporting-step-1' | 'reporting-step-2' | 'reporting-step-3' | 'reporting-confirmation';
+type AppScreen = 'landing' | 'continue' | 'signup' | 'profile-setup' | 'permissions' | 'main' | 'reporting-step-1' | 'reporting-step-2' | 'reporting-step-3' | 'reporting-confirmation' | 'reporting-rate-limit';
 
 export type MessageBubble = {
   id: string;
@@ -85,6 +86,7 @@ export function FestivalApp() {
   const [messageBubbles, setMessageBubbles] = useState<MessageBubble[]>([]);
   const [reportInProgress, setReportInProgress] = useState<Partial<Report>>({});
   const [submittedReport, setSubmittedReport] = useState<Report | null>(null);
+  const [lastReportTimestamp, setLastReportTimestamp] = useState<number | null>(null);
 
   const handleToggleFavorite = (poiId: string) => {
     setFavoritedPois(prev => {
@@ -124,8 +126,18 @@ export function FestivalApp() {
   }
 
   const handleReportSubmit = (note?: string) => {
+      const now = Date.now();
+      const twoMinutes = 2 * 60 * 1000;
+
+      if (lastReportTimestamp && (now - lastReportTimestamp < twoMinutes)) {
+          setScreen('reporting-rate-limit');
+          setReportInProgress({}); // Clear the in-progress report
+          return;
+      }
+
       const finalReport = { ...reportInProgress, note } as Report;
       setSubmittedReport(finalReport);
+      setLastReportTimestamp(now);
       setReportInProgress({});
       setScreen('reporting-confirmation');
   }
@@ -216,6 +228,11 @@ export function FestivalApp() {
         return <ReportConfirmationScreen
             onDone={() => setScreen('main')}
         />;
+       case 'reporting-rate-limit':
+        return <ReportRateLimitScreen
+            onBackToMap={() => setScreen('main')}
+            lastReportTimestamp={lastReportTimestamp!}
+        />;
       case 'main':
         return (
           <div className="flex flex-col h-full bg-white dark:bg-neutral-900">
@@ -228,7 +245,7 @@ export function FestivalApp() {
       default:
         return <LandingScreen onEnter={() => setScreen('continue')} />;
     }
-  }, [screen, activeTab, mainAppContent]);
+  }, [screen, activeTab, mainAppContent, lastReportTimestamp]);
 
   return content;
 }
