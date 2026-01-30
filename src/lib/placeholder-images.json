@@ -53,6 +53,12 @@
       "description": "Avatar for a notification",
       "imageUrl": "https://images.unsplash.com/photo-1626186241349-5d5f44407f55?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxmb29kJTIwdHJ1Y2t8ZW58MHx8fHwxNzY5NzQzMTQ2fDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "food truck"
+    },
+    {
+      "id": "poi-main-stage",
+      "description": "The main stage at a music festival",
+      "imageUrl": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxtdXNpYyUyMGZlc3RpdmFsJTIwc3RhZ2V8ZW58MHx8fHwxNzY5NzYxMjU4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "festival stage"
     }
   ]
 }
