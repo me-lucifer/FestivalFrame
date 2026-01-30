@@ -11,8 +11,20 @@ import { MapView } from '@/components/festival/map-view';
 import { SocialView, type Friend } from '@/components/festival/social-view';
 import { NotificationsView } from '@/components/festival/notifications-view';
 import { ProfileView } from '@/components/festival/profile-view';
+import { ReportStep1Screen } from './festival/report/report-step1-screen';
+import { ReportStep2Screen } from './festival/report/report-step2-screen';
+import { ReportStep3Screen } from './festival/report/report-step3-screen';
+import { ReportConfirmationScreen } from './festival/report/report-confirmation-screen';
 
-type AppScreen = 'landing' | 'continue' | 'signup' | 'profile-setup' | 'permissions' | 'main';
+export type ReportType = 'Help Needed' | 'Crowd Danger' | 'Lost/Found';
+export type Report = {
+  id: string;
+  type: ReportType;
+  location: { top: string; left: string };
+  note?: string;
+  timestamp: number;
+}
+type AppScreen = 'landing' | 'continue' | 'signup' | 'profile-setup' | 'permissions' | 'main' | 'reporting-step-1' | 'reporting-step-2' | 'reporting-step-3' | 'reporting-confirmation';
 
 export type MessageBubble = {
   id: string;
@@ -71,6 +83,8 @@ export function FestivalApp() {
   const [favoritedPois, setFavoritedPois] = useState<Set<string>>(new Set());
   const [friends, setFriends] = useState<Friend[]>(initialFriends);
   const [messageBubbles, setMessageBubbles] = useState<MessageBubble[]>([]);
+  const [reportInProgress, setReportInProgress] = useState<Partial<Report>>({});
+  const [submittedReport, setSubmittedReport] = useState<Report | null>(null);
 
   const handleToggleFavorite = (poiId: string) => {
     setFavoritedPois(prev => {
@@ -93,6 +107,28 @@ export function FestivalApp() {
     };
     setMessageBubbles(prev => [newBubble, ...prev].slice(0, 5));
   };
+  
+  const handleStartReport = () => {
+    setReportInProgress({ id: `report-${Date.now()}`, timestamp: Date.now() });
+    setScreen('reporting-step-1');
+  };
+
+  const handleReportTypeSelect = (type: ReportType) => {
+      setReportInProgress(prev => ({ ...prev, type }));
+      setScreen('reporting-step-2');
+  }
+
+  const handleReportLocationConfirm = (location: { top: string; left: string }) => {
+      setReportInProgress(prev => ({ ...prev, location }));
+      setScreen('reporting-step-3');
+  }
+
+  const handleReportSubmit = (note?: string) => {
+      const finalReport = { ...reportInProgress, note } as Report;
+      setSubmittedReport(finalReport);
+      setReportInProgress({});
+      setScreen('reporting-confirmation');
+  }
 
   const mainAppContent = useMemo(() => {
     switch (activeTab) {
@@ -104,6 +140,9 @@ export function FestivalApp() {
           friends={friends}
           messageBubbles={messageBubbles}
           onAddBubble={handleAddBubble}
+          onStartReport={handleStartReport}
+          submittedReport={submittedReport}
+          onClearSubmittedReport={() => setSubmittedReport(null)}
         />;
       case 'social':
         return <SocialView friends={friends} setFriends={setFriends} messageBubbles={messageBubbles} />;
@@ -119,9 +158,12 @@ export function FestivalApp() {
           friends={friends}
           messageBubbles={messageBubbles}
           onAddBubble={handleAddBubble}
+          onStartReport={handleStartReport}
+          submittedReport={submittedReport}
+          onClearSubmittedReport={() => setSubmittedReport(null)}
         />;
     }
-  }, [activeTab, isLocationPermissionGranted, favoritedPois, friends, messageBubbles]);
+  }, [activeTab, isLocationPermissionGranted, favoritedPois, friends, messageBubbles, submittedReport]);
   
   const content = useMemo(() => {
     switch (screen) {
@@ -154,6 +196,25 @@ export function FestivalApp() {
                 setIsLocationPermissionGranted(isLocationEnabled);
                 setScreen('main');
             }}
+        />;
+      case 'reporting-step-1':
+        return <ReportStep1Screen 
+            onBack={() => setScreen('main')} 
+            onSelectType={handleReportTypeSelect} 
+        />;
+      case 'reporting-step-2':
+        return <ReportStep2Screen 
+            onBack={() => setScreen('reporting-step-1')} 
+            onConfirmLocation={handleReportLocationConfirm}
+        />;
+      case 'reporting-step-3':
+        return <ReportStep3Screen
+            onBack={() => setScreen('reporting-step-2')}
+            onSubmit={handleReportSubmit}
+        />;
+      case 'reporting-confirmation':
+        return <ReportConfirmationScreen
+            onDone={() => setScreen('main')}
         />;
       case 'main':
         return (

@@ -1,13 +1,13 @@
 'use client';
 
 import Image from "next/image";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { PlaceHolderImages, type ImagePlaceholder } from "@/lib/placeholder-images";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { MapPin, Layers, Search, Flag, ChevronDown, Music, Utensils, HeartPulse, Camera, Crown, DoorOpen, PersonStanding, Store, Beer } from "lucide-react";
+import { MapPin, Layers, Search, Flag, ChevronDown, Music, Utensils, HeartPulse, Camera, Crown, DoorOpen, PersonStanding, Store, Beer, AlertTriangle } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { PoiCard } from "./poi-card";
 import { cn } from "@/lib/utils";
@@ -17,7 +17,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { FriendMiniCard } from "./friend-mini-card";
 import { InviteModal } from "./invite-modal";
 import type { Friend } from "./social-view";
-import type { MessageBubble } from "../festival-app";
+import type { MessageBubble, Report } from "../festival-app";
 
 const mapImage = PlaceHolderImages.find(p => p.id === 'festival-map');
 
@@ -153,13 +153,26 @@ type MapViewProps = {
   friends: Friend[];
   messageBubbles: MessageBubble[];
   onAddBubble: (message: string, friendName: string) => void;
+  onStartReport: () => void;
+  submittedReport: Report | null;
+  onClearSubmittedReport: () => void;
 };
 
 function isPoi(item: POI | Friend): item is POI {
     return 'category' in item;
 }
 
-export function MapView({ isLocationPermissionGranted, favoritedPois, onToggleFavorite, friends, messageBubbles, onAddBubble }: MapViewProps) {
+export function MapView({ 
+    isLocationPermissionGranted, 
+    favoritedPois, 
+    onToggleFavorite, 
+    friends, 
+    messageBubbles, 
+    onAddBubble, 
+    onStartReport,
+    submittedReport,
+    onClearSubmittedReport
+}: MapViewProps) {
   const [selectedItem, setSelectedItem] = useState<POI | Friend | null>(null);
   const [isLayersSheetOpen, setIsLayersSheetOpen] = useState(false);
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
@@ -170,6 +183,15 @@ export function MapView({ isLocationPermissionGranted, favoritedPois, onToggleFa
   const [mapMode, setMapMode] = useState<'day' | 'night'>('day');
 
   const { toast } = useToast();
+
+  useEffect(() => {
+    if (submittedReport) {
+      const timer = setTimeout(() => {
+        onClearSubmittedReport();
+      }, 20000); // 20 seconds
+      return () => clearTimeout(timer);
+    }
+  }, [submittedReport, onClearSubmittedReport]);
 
   const handleItemClick = (item: POI | Friend) => {
     setSelectedItem(item);
@@ -300,6 +322,22 @@ export function MapView({ isLocationPermissionGranted, favoritedPois, onToggleFa
                             </div>
                         );
                     })}
+
+                    {submittedReport && (
+                        <div 
+                            className="absolute -translate-x-1/2 -translate-y-1/2 animate-fade-in" 
+                            style={{ top: submittedReport.location.top, left: submittedReport.location.left }}
+                        >
+                            <div className="flex flex-col items-center gap-1">
+                                <div className="p-2 bg-destructive rounded-full shadow-lg">
+                                    <AlertTriangle className="w-6 h-6 text-white" />
+                                </div>
+                                <span className={cn(
+                                    "text-xs font-bold text-destructive-foreground bg-destructive/80 px-2 py-0.5 rounded-full shadow-sm",
+                                )}>{submittedReport.type}</span>
+                            </div>
+                        </div>
+                    )}
                 </div>
 
                 {/* Top Overlay */}
@@ -357,7 +395,7 @@ export function MapView({ isLocationPermissionGranted, favoritedPois, onToggleFa
                 </div>
                 
                  {/* Floating Action Button */}
-                <Button size="icon" className="absolute bottom-6 right-4 rounded-full w-14 h-14 shadow-lg bg-accent hover:bg-accent/90">
+                <Button onClick={onStartReport} size="icon" className="absolute bottom-6 right-4 rounded-full w-14 h-14 shadow-lg bg-accent hover:bg-accent/90">
                     <Flag className="w-6 h-6" />
                     <span className="sr-only">Report an issue</span>
                 </Button>
