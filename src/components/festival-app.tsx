@@ -18,10 +18,11 @@ import { ReportConfirmationScreen } from './festival/report/report-confirmation-
 import { ReportRateLimitScreen } from './festival/report/report-rate-limit-screen';
 import { NotificationDetailScreen } from './festival/notification-detail-screen';
 import { FavoritesScreen } from './festival/favorites-screen';
+import { SearchScreen } from './festival/search-screen';
 import type { LucideIcon } from 'lucide-react';
 import { Zap, Utensils, UserPlus } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
-import { pois } from '@/lib/pois';
+import { pois, type POI } from '@/lib/pois';
 
 export type ReportType = 'Help Needed' | 'Crowd Danger' | 'Lost/Found';
 export type Report = {
@@ -44,7 +45,7 @@ export type Notification = {
   read: boolean;
 };
 
-type AppScreen = 'landing' | 'continue' | 'signup' | 'profile-setup' | 'permissions' | 'main' | 'reporting-step-1' | 'reporting-step-2' | 'reporting-step-3' | 'reporting-confirmation' | 'reporting-rate-limit' | 'notification-detail' | 'favorites';
+type AppScreen = 'landing' | 'continue' | 'signup' | 'profile-setup' | 'permissions' | 'main' | 'reporting-step-1' | 'reporting-step-2' | 'reporting-step-3' | 'reporting-confirmation' | 'reporting-rate-limit' | 'notification-detail' | 'favorites' | 'search';
 
 export type MessageBubble = {
   id: string;
@@ -156,6 +157,7 @@ export function FestivalApp() {
   const [notifications, setNotifications] = useState<Notification[]>(initialNotifications);
   const [selectedNotification, setSelectedNotification] = useState<Notification | null>(null);
   const [poiToSelect, setPoiToSelect] = useState<string | null>(null);
+  const [recentSearches, setRecentSearches] = useState<string[]>([]);
   
   const unreadNotificationCount = useMemo(() => notifications.filter(n => !n.read).length, [notifications]);
 
@@ -244,6 +246,17 @@ export function FestivalApp() {
     setActiveTab('map');
   };
 
+  const handleSelectPoiFromSearch = (poiId: string) => {
+    setPoiToSelect(poiId);
+    setScreen('main');
+    setActiveTab('map');
+    // Add to recent searches, avoiding duplicates and limiting size
+    setRecentSearches(prev => {
+      const newRecents = [poiId, ...prev.filter(id => id !== poiId)];
+      return newRecents.slice(0, 3); // Keep last 3
+    });
+  };
+
   const mainAppContent = useMemo(() => {
     switch (activeTab) {
       case 'map':
@@ -260,6 +273,7 @@ export function FestivalApp() {
           onAddNotification={handleAddNotification}
           poiToSelect={poiToSelect}
           onPoiSelected={() => setPoiToSelect(null)}
+          onStartSearch={() => setScreen('search')}
         />;
       case 'social':
         return <SocialView 
@@ -290,6 +304,7 @@ export function FestivalApp() {
           onAddNotification={handleAddNotification}
           poiToSelect={poiToSelect}
           onPoiSelected={() => setPoiToSelect(null)}
+          onStartSearch={() => setScreen('search')}
         />;
     }
   }, [activeTab, isLocationPermissionGranted, favoritedPois, friends, messageBubbles, submittedReport, notifications, poiToSelect]);
@@ -362,6 +377,14 @@ export function FestivalApp() {
           allPois={pois}
           onSelectFavorite={handleSelectFavorite}
         />;
+      case 'search':
+        const recentPois = recentSearches.map(id => pois.find(p => p.id === id)).filter(Boolean) as POI[];
+        return <SearchScreen
+          onBack={() => setScreen('main')}
+          allPois={pois}
+          recentPois={recentPois}
+          onSelectPoi={handleSelectPoiFromSearch}
+        />;
       case 'main':
         return (
           <div className="flex flex-col h-full bg-white dark:bg-neutral-900">
@@ -374,7 +397,7 @@ export function FestivalApp() {
       default:
         return <LandingScreen onEnter={() => setScreen('continue')} />;
     }
-  }, [screen, activeTab, mainAppContent, lastReportTimestamp, selectedNotification, unreadNotificationCount, favoritedPois]);
+  }, [screen, activeTab, mainAppContent, lastReportTimestamp, selectedNotification, unreadNotificationCount, favoritedPois, recentSearches]);
 
   return content;
 }

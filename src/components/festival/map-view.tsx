@@ -31,6 +31,7 @@ type MapViewProps = {
   messageBubbles: MessageBubble[];
   onAddBubble: (message: string, friendName: string) => void;
   onStartReport: () => void;
+  onStartSearch: () => void;
   submittedReport: Report | null;
   onClearSubmittedReport: () => void;
   onAddNotification: (notification: Omit<Notification, 'id' | 'time' | 'read'>) => void;
@@ -50,6 +51,7 @@ export function MapView({
     messageBubbles, 
     onAddBubble, 
     onStartReport,
+    onStartSearch,
     submittedReport,
     onClearSubmittedReport,
     onAddNotification,
@@ -258,7 +260,7 @@ export function MapView({
                             </Badge>
                         </div>
                         <div className="flex items-center gap-2">
-                            <Button variant="secondary" size="icon" className="shadow-md h-10 w-10">
+                            <Button variant="secondary" size="icon" className="shadow-md h-10 w-10" onClick={onStartSearch}>
                                 <Search className="h-5 w-5" />
                             </Button>
                             <Sheet open={isLayersSheetOpen} onOpenChange={setIsLayersSheetOpen}>
