@@ -1,3 +1,52 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "festival-map",
+      "description": "A vibrant map of a festival ground",
+      "imageUrl": "https://images.unsplash.com/photo-1729705076994-76da34084ecc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxmZXN0aXZhbCUyMG1hcHxlbnwwfHx8fDE3Njk3NTkwMDZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "festival map"
+    },
+    {
+      "id": "landing-background",
+      "description": "A vibrant concert scene for the landing page background",
+      "imageUrl": "https://images.unsplash.com/photo-1656283384093-1e227e621fad?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxjb25jZXJ0JTIwY3Jvd2R8ZW58MHx8fHwxNzY5NzI4MDU3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "concert crowd"
+    },
+    {
+      "id": "profile-avatar",
+      "description": "A person's profile avatar",
+      "imageUrl": "https://images.unsplash.com/photo-1699746277651-3b1438122eaa?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxwb3J0cmFpdCUyMHBlcnNvbnxlbnwwfHx8fDE3Njk2OTA0NTd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "portrait person"
+    },
+    {
+      "id": "social-avatar-1",
+      "description": "Avatar for a social media post",
+      "imageUrl": "https://images.unsplash.com/photo-1525186402429-b4ff38bedec6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxwZXJzb24lMjBoYXBweXxlbnwwfHx8fDE3Njk2ODQ3NzJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person happy"
+    },
+    {
+      "id": "social-avatar-2",
+      "description": "Avatar for a social media post",
+      "imageUrl": "https://images.unsplash.com/photo-1592621385612-4d7129426394?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHx3b21hbiUyMHNtaWxpbmd8ZW58MHx8fHwxNzY5Njg3MDA5fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "woman smiling"
+    },
+    {
+      "id": "social-avatar-3",
+      "description": "Avatar for a social media post",
+      "imageUrl": "https://images.unsplash.com/photo-1621873982312-1f83e89a2f21?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxtYW4lMjBnbGFzc2VzfGVufDB8fHx8MTc2OTY5MjExM3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "man glasses"
+    },
+    {
+      "id": "notification-avatar-1",
+      "description": "Avatar for a notification",
+      "imageUrl": "https://images.unsplash.com/photo-1656401992374-5ce15b9a11fa?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8bXVzaWMlMjBjb25jZXJ0fGVufDB8fHx8MTc2OTY4OTY0MXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "music concert"
+    },
+    {
+      "id": "notification-avatar-2",
+      "description": "Avatar for a notification",
+      "imageUrl": "https://images.unsplash.com/photo-1626186241349-5d5f44407f55?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxmb29kJTIwdHJ1Y2t8ZW58MHx8fHwxNzY5NzQzMTQ2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "food truck"
+    }
+  ]
 }
