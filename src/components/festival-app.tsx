@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { useState, useMemo } from 'react';
 import { LandingScreen } from '@/components/festival/landing-screen';
@@ -13,6 +13,13 @@ import { NotificationsView } from '@/components/festival/notifications-view';
 import { ProfileView } from '@/components/festival/profile-view';
 
 type AppScreen = 'landing' | 'continue' | 'signup' | 'profile-setup' | 'permissions' | 'main';
+
+export type MessageBubble = {
+  id: string;
+  message: string;
+  timestamp: number;
+  friendName: string;
+};
 
 const initialFriends: Friend[] = [
   {
@@ -63,6 +70,7 @@ export function FestivalApp() {
   const [isLocationPermissionGranted, setIsLocationPermissionGranted] = useState(false);
   const [favoritedPois, setFavoritedPois] = useState<Set<string>>(new Set());
   const [friends, setFriends] = useState<Friend[]>(initialFriends);
+  const [messageBubbles, setMessageBubbles] = useState<MessageBubble[]>([]);
 
   const handleToggleFavorite = (poiId: string) => {
     setFavoritedPois(prev => {
@@ -76,6 +84,16 @@ export function FestivalApp() {
     });
   };
 
+  const handleAddBubble = (message: string, friendName: string) => {
+    const newBubble: MessageBubble = {
+      id: `bubble-${Date.now()}`,
+      message,
+      friendName,
+      timestamp: Date.now(),
+    };
+    setMessageBubbles(prev => [newBubble, ...prev].slice(0, 5));
+  };
+
   const mainAppContent = useMemo(() => {
     switch (activeTab) {
       case 'map':
@@ -84,9 +102,11 @@ export function FestivalApp() {
           favoritedPois={favoritedPois}
           onToggleFavorite={handleToggleFavorite}
           friends={friends}
+          messageBubbles={messageBubbles}
+          onAddBubble={handleAddBubble}
         />;
       case 'social':
-        return <SocialView friends={friends} setFriends={setFriends} />;
+        return <SocialView friends={friends} setFriends={setFriends} messageBubbles={messageBubbles} />;
       case 'notifications':
         return <NotificationsView />;
       case 'profile':
@@ -97,9 +117,11 @@ export function FestivalApp() {
           favoritedPois={favoritedPois}
           onToggleFavorite={handleToggleFavorite}
           friends={friends}
+          messageBubbles={messageBubbles}
+          onAddBubble={handleAddBubble}
         />;
     }
-  }, [activeTab, isLocationPermissionGranted, favoritedPois, friends]);
+  }, [activeTab, isLocationPermissionGranted, favoritedPois, friends, messageBubbles]);
   
   const content = useMemo(() => {
     switch (screen) {

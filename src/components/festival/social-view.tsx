@@ -10,10 +10,12 @@ import { Sheet, SheetContent } from '@/components/ui/sheet';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { PlaceHolderImages, type ImagePlaceholder } from "@/lib/placeholder-images";
-import { Search, UserPlus, MessageCircle, Send, X, Check, Timer, Users } from "lucide-react";
+import { Search, UserPlus, MessageCircle, Send, X, Check, Timer, Users, MessageSquare } from "lucide-react";
 import { cn } from '@/lib/utils';
 import { Separator } from '../ui/separator';
 import { AddFriendScreen } from './add-friend-screen';
+import type { MessageBubble } from '../festival-app';
+import { formatDistanceToNow } from 'date-fns';
 
 type SharingStatusValue = 'On' | 'Off' | 'Temporary';
 type SharingStatus = {
@@ -155,9 +157,10 @@ function FriendDetailSheet({ friend, onStatusChange, onClose }: { friend: Friend
 type SocialViewProps = {
   friends: Friend[];
   setFriends: React.Dispatch<React.SetStateAction<Friend[]>>;
+  messageBubbles: MessageBubble[];
 };
 
-export function SocialView({ friends, setFriends }: SocialViewProps) {
+export function SocialView({ friends, setFriends, messageBubbles }: SocialViewProps) {
   const [selectedFriend, setSelectedFriend] = useState<Friend | null>(null);
   const [isAddingFriend, setIsAddingFriend] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
@@ -261,6 +264,30 @@ export function SocialView({ friends, setFriends }: SocialViewProps) {
                 <p className="text-muted-foreground max-w-xs mx-auto">Add friends to see their location on the map and share your festival experience.</p>
                  <Button onClick={() => setIsAddingFriend(true)} className="mt-6"><UserPlus className="mr-2 h-5 w-5" /> Add Your First Friend</Button>
             </div>
+        )}
+
+        {messageBubbles.length > 0 && (
+            <>
+                <Separator />
+                <div>
+                    <h2 className="text-lg font-semibold text-center mb-4">Recent Bubbles</h2>
+                    <div className="space-y-2 animation-fade-in">
+                        {messageBubbles.map(bubble => (
+                            <Card key={bubble.id} className="shadow-sm bg-background/70">
+                                <CardContent className="p-3 flex items-start gap-3">
+                                    <MessageSquare className="w-5 h-5 text-muted-foreground flex-shrink-0 mt-0.5" />
+                                    <div className="flex-grow">
+                                        <p className="text-sm">"{bubble.message}"</p>
+                                        <p className="text-xs text-muted-foreground">
+                                            Sent to {bubble.friendName} &middot; {formatDistanceToNow(bubble.timestamp, { addSuffix: true })}
+                                        </p>
+                                    </div>
+                                </CardContent>
+                            </Card>
+                        ))}
+                    </div>
+                </div>
+            </>
         )}
       </div>
       <Sheet open={!!selectedFriend} onOpenChange={(isOpen) => !isOpen && setSelectedFriend(null)}>

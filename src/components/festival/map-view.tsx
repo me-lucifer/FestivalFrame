@@ -17,6 +17,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { FriendMiniCard } from "./friend-mini-card";
 import { InviteModal } from "./invite-modal";
 import type { Friend } from "./social-view";
+import type { MessageBubble } from "../festival-app";
 
 const mapImage = PlaceHolderImages.find(p => p.id === 'festival-map');
 
@@ -150,13 +151,15 @@ type MapViewProps = {
   favoritedPois: Set<string>;
   onToggleFavorite: (poiId: string) => void;
   friends: Friend[];
+  messageBubbles: MessageBubble[];
+  onAddBubble: (message: string, friendName: string) => void;
 };
 
 function isPoi(item: POI | Friend): item is POI {
     return 'category' in item;
 }
 
-export function MapView({ isLocationPermissionGranted, favoritedPois, onToggleFavorite, friends }: MapViewProps) {
+export function MapView({ isLocationPermissionGranted, favoritedPois, onToggleFavorite, friends, messageBubbles, onAddBubble }: MapViewProps) {
   const [selectedItem, setSelectedItem] = useState<POI | Friend | null>(null);
   const [isLayersSheetOpen, setIsLayersSheetOpen] = useState(false);
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
@@ -180,10 +183,13 @@ export function MapView({ isLocationPermissionGranted, favoritedPois, onToggleFa
 
   const handleSendMessage = (message: string) => {
     setIsInviteModalOpen(false);
-    toast({
-        title: "Invite Sent!",
-        description: `Your invitation has been sent to ${selectedItem && !isPoi(selectedItem) ? selectedItem.name : 'your friend'}.`,
-    });
+    if (selectedItem && !isPoi(selectedItem)) {
+        onAddBubble(message, selectedItem.name);
+        toast({
+            title: "Invite Sent!",
+            description: `Your invitation has been sent to ${selectedItem.name}.`,
+        });
+    }
   }
 
   return (
@@ -265,7 +271,7 @@ export function MapView({ isLocationPermissionGranted, favoritedPois, onToggleFa
                         )
                     })}
 
-                    {isLocationPermissionGranted && showFriends && (
+                    {isLocationPermissionGranted && (
                         <div className="absolute -translate-x-1/2 -translate-y-1/2 animate-fade-in" style={{ top: userLocation.top, left: userLocation.left }}>
                             <div className="relative flex items-center justify-center w-8 h-8">
                                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75"></span>
@@ -277,6 +283,23 @@ export function MapView({ isLocationPermissionGranted, favoritedPois, onToggleFa
                             )}>You</p>
                         </div>
                     )}
+                    
+                    {isLocationPermissionGranted && messageBubbles.map(bubble => {
+                        if (Date.now() - bubble.timestamp > 10000) return null;
+
+                        return (
+                            <div
+                                key={bubble.id}
+                                className="absolute -translate-x-1/2 -translate-y-full animate-fade-in"
+                                style={{ top: 'calc(50% - 2.5rem)', left: 'calc(40% + 2rem)' }}
+                            >
+                                <div className="bg-background/90 backdrop-blur-sm rounded-lg px-3 py-1.5 shadow-lg relative max-w-xs text-center">
+                                    <p className="text-sm font-medium">"{bubble.message}"</p>
+                                    <div className="absolute left-1/2 -translate-x-1/2 bottom-[-8px] w-0 h-0 border-l-8 border-l-transparent border-r-8 border-r-transparent border-t-8 border-t-background/90" />
+                                </div>
+                            </div>
+                        );
+                    })}
                 </div>
 
                 {/* Top Overlay */}
