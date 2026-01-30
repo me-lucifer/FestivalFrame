@@ -1,16 +1,20 @@
 'use client';
 
+import { useState } from 'react';
 import { ArrowLeft, Bell, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 
 type PermissionsScreenProps = {
-    onContinue: () => void;
+    onContinue: (isLocationEnabled: boolean) => void;
     onBack: () => void;
 };
 
 export function PermissionsScreen({ onContinue, onBack }: PermissionsScreenProps) {
+  const [isLocationEnabled, setIsLocationEnabled] = useState(false);
+  const [isNotificationsEnabled, setIsNotificationsEnabled] = useState(true);
+
   return (
     <div className="bg-slate-50 dark:bg-neutral-950 min-h-full">
         <header className="sticky top-0 z-10 p-4 bg-background/80 backdrop-blur-sm border-b flex items-center">
@@ -25,28 +29,38 @@ export function PermissionsScreen({ onContinue, onBack }: PermissionsScreenProps
         </div>
         <div className="px-4 md:px-8 space-y-6">
             <div className="flex items-start gap-4 p-4 bg-card rounded-lg border">
-                <div className="p-3 bg-blue-100 rounded-lg">
-                    <MapPin className="h-6 w-6 text-blue-600" />
+                <div className="p-3 bg-primary/10 rounded-lg">
+                    <MapPin className="h-6 w-6 text-primary" />
                 </div>
                 <div className="flex-grow">
                    <Label htmlFor="location-permission" className="font-semibold text-base">Enable Location Services</Label>
                    <p className="text-sm text-muted-foreground">To show your location on the live map and help you find friends.</p>
                 </div>
-                <Switch id="location-permission" className="mt-1" />
+                <Switch
+                  id="location-permission"
+                  className="mt-1"
+                  checked={isLocationEnabled}
+                  onCheckedChange={setIsLocationEnabled}
+                />
             </div>
             <div className="flex items-start gap-4 p-4 bg-card rounded-lg border">
-                <div className="p-3 bg-purple-100 rounded-lg">
-                   <Bell className="h-6 w-6 text-purple-600" />
+                <div className="p-3 bg-accent/10 rounded-lg">
+                   <Bell className="h-6 w-6 text-accent" />
                 </div>
                 <div className="flex-grow">
                    <Label htmlFor="notifications-permission" className="font-semibold text-base">Enable Notifications</Label>
                    <p className="text-sm text-muted-foreground">For important updates, schedule changes, and surprise announcements.</p>
                 </div>
-                <Switch id="notifications-permission" className="mt-1" defaultChecked/>
+                <Switch
+                  id="notifications-permission"
+                  className="mt-1"
+                  checked={isNotificationsEnabled}
+                  onCheckedChange={setIsNotificationsEnabled}
+                />
             </div>
         </div>
         <div className="p-4 md:p-8 mt-4">
-            <Button onClick={onContinue} className="w-full" size="lg">All Set! Let's Go</Button>
+            <Button onClick={() => onContinue(isLocationEnabled)} className="w-full" size="lg">All Set! Let's Go</Button>
         </div>
     </div>
   );

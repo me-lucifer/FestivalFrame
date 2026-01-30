@@ -17,11 +17,12 @@ type AppScreen = 'landing' | 'continue' | 'signup' | 'profile-setup' | 'permissi
 export function FestivalApp() {
   const [screen, setScreen] = useState<AppScreen>('landing');
   const [activeTab, setActiveTab] = useState<Tab>('map');
+  const [isLocationPermissionGranted, setIsLocationPermissionGranted] = useState(false);
 
   const mainAppContent = useMemo(() => {
     switch (activeTab) {
       case 'map':
-        return <MapView />;
+        return <MapView isLocationPermissionGranted={isLocationPermissionGranted} />;
       case 'social':
         return <SocialView />;
       case 'notifications':
@@ -29,9 +30,9 @@ export function FestivalApp() {
       case 'profile':
         return <ProfileView />;
       default:
-        return <MapView />;
+        return <MapView isLocationPermissionGranted={isLocationPermissionGranted} />;
     }
-  }, [activeTab]);
+  }, [activeTab, isLocationPermissionGranted]);
   
   const content = useMemo(() => {
     switch (screen) {
@@ -40,7 +41,10 @@ export function FestivalApp() {
       case 'continue':
         return <ContinueScreen 
           onBack={() => setScreen('landing')}
-          onGuest={() => setScreen('main')}
+          onGuest={() => {
+            setIsLocationPermissionGranted(false);
+            setScreen('main');
+          }}
           onCreateAccount={() => setScreen('signup')}
         />;
       case 'signup':
@@ -57,7 +61,10 @@ export function FestivalApp() {
       case 'permissions':
         return <PermissionsScreen
             onBack={() => setScreen('profile-setup')}
-            onContinue={() => setScreen('main')}
+            onContinue={(isLocationEnabled) => {
+                setIsLocationPermissionGranted(isLocationEnabled);
+                setScreen('main');
+            }}
         />;
       case 'main':
         return (
