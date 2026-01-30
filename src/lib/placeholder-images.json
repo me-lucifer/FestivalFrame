@@ -19,6 +19,12 @@
       "imageHint": "portrait person"
     },
     {
+      "id": "profile-setup-avatar",
+      "description": "Placeholder for profile photo upload",
+      "imageUrl": "https://images.unsplash.com/photo-1599566150163-29194dcaad36?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxwb3J0cmFpdCUyMHBlcnNvbnxlbnwwfHx8fDE3Njk2OTA0NTd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person avatar"
+    },
+    {
       "id": "social-avatar-1",
       "description": "Avatar for a social media post",
       "imageUrl": "https://images.unsplash.com/photo-1525186402429-b4ff38bedec6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxwZXJzb24lMjBoYXBweXxlbnwwfHx8fDE3Njk2ODQ3NzJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
