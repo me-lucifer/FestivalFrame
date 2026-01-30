@@ -244,7 +244,7 @@ export function MapView({
                 </div>
 
                 {/* Top Overlay */}
-                <div className="absolute top-0 left-0 right-0 p-4 space-y-4">
+                <div className="absolute top-0 left-0 right-0 p-4 pt-8 space-y-4">
                     <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
                              <Badge variant="outline" className="bg-background/80 backdrop-blur-sm h-10 px-3 flex items-center gap-2 shadow-md cursor-pointer hover:bg-accent/20">

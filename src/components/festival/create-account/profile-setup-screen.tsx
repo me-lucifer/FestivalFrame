@@ -20,7 +20,7 @@ const profileSetupAvatar = PlaceHolderImages.find(p => p.id === 'profile-setup-a
 export function ProfileSetupScreen({ onComplete, onSkip, onBack }: ProfileSetupScreenProps) {
   return (
     <div className="bg-slate-50 dark:bg-neutral-950 min-h-full">
-        <header className="sticky top-0 z-10 p-4 bg-background/80 backdrop-blur-sm border-b flex items-center justify-between">
+        <header className="sticky top-0 z-10 p-4 pt-8 bg-background/80 backdrop-blur-sm border-b flex items-center justify-between">
             <button onClick={onBack} className="p-2 -ml-2">
                 <ArrowLeft className="h-5 w-5" />
             </button>

@@ -29,7 +29,7 @@ export function ProfileView({ onShowFavorites }: ProfileViewProps) {
 
   return (
     <div className="bg-slate-100 dark:bg-neutral-950 min-h-full">
-      <div className="p-8 flex flex-col items-center gap-4 bg-card pb-12 rounded-b-3xl shadow-sm">
+      <div className="p-8 pt-12 flex flex-col items-center gap-4 bg-card pb-12 rounded-b-3xl shadow-sm">
         <Avatar className="w-24 h-24 border-4 border-white shadow-lg">
           {profileAvatar && <AvatarImage src={profileAvatar.imageUrl} alt="User profile" data-ai-hint={profileAvatar.imageHint} />}
           <AvatarFallback>C</AvatarFallback>

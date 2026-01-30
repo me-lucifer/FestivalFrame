@@ -30,7 +30,7 @@ export function NotificationsView({ notifications, onSelectNotification, onMarkA
 
   return (
     <div className="bg-slate-50 dark:bg-neutral-950 min-h-full">
-       <header className="sticky top-0 z-10 p-4 bg-background/80 backdrop-blur-sm border-b flex items-center justify-between">
+       <header className="sticky top-0 z-10 p-4 pt-8 bg-background/80 backdrop-blur-sm border-b flex items-center justify-between">
             <div className="w-20" />
             <h1 className="text-xl font-bold text-center flex-grow">Notifications</h1>
             <div className="w-20 text-right">

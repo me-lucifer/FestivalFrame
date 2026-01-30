@@ -218,7 +218,7 @@ export function SocialView({ friends, setFriends, messageBubbles, onAddNotificat
 
   return (
     <div className="bg-slate-50 dark:bg-neutral-950 min-h-full">
-      <header className="sticky top-0 z-10 p-4 bg-background/80 backdrop-blur-sm border-b">
+      <header className="sticky top-0 z-10 p-4 pt-8 bg-background/80 backdrop-blur-sm border-b">
         <h1 className="text-xl font-bold text-center">Friends</h1>
       </header>
 
