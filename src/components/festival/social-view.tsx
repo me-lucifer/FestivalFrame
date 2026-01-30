@@ -10,9 +10,10 @@ import { Sheet, SheetContent } from '@/components/ui/sheet';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { PlaceHolderImages, type ImagePlaceholder } from "@/lib/placeholder-images";
-import { Search, UserPlus, MessageCircle, Send, X, Check, Timer } from "lucide-react";
+import { Search, UserPlus, MessageCircle, Send, X, Check, Timer, Users } from "lucide-react";
 import { cn } from '@/lib/utils';
 import { Separator } from '../ui/separator';
+import { AddFriendScreen } from './add-friend-screen';
 
 type SharingStatusValue = 'On' | 'Off' | 'Temporary';
 type SharingStatus = {
@@ -189,8 +190,18 @@ function FriendDetailSheet({ friend, onStatusChange, onClose }: { friend: Friend
 }
 
 export function SocialView() {
-  const [friends, setFriends] = useState<Friend[]>(initialFriends);
+  const [friends, setFriends] = useState<Friend[]>([]);
   const [selectedFriend, setSelectedFriend] = useState<Friend | null>(null);
+  const [isAddingFriend, setIsAddingFriend] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+
+  const filteredFriends = useMemo(() => {
+    if (!searchTerm) return friends;
+    return friends.filter(friend => 
+        friend.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        friend.handle.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  }, [friends, searchTerm]);
 
   const handleStatusChange = (friendId: string, newStatusValue: SharingStatusValue) => {
     setFriends(currentFriends => currentFriends.map(f => {
@@ -214,6 +225,17 @@ export function SocialView() {
     });
   };
 
+  const handleAddFriend = (newFriend: Friend) => {
+    setFriends(currentFriends => [...currentFriends, newFriend]);
+    setIsAddingFriend(false);
+  };
+
+  if (isAddingFriend) {
+    return <AddFriendScreen 
+        onBack={() => setIsAddingFriend(false)}
+        onAddFriend={handleAddFriend}
+    />
+  }
 
   return (
     <div className="bg-slate-50 dark:bg-neutral-950 min-h-full">
@@ -225,31 +247,54 @@ export function SocialView() {
         <div className="flex gap-2">
             <div className="relative flex-grow">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                <Input placeholder="Search friends..." className="pl-10" />
+                <Input 
+                    placeholder="Search friends..." 
+                    className="pl-10"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                />
             </div>
-            <Button><UserPlus className="mr-2 h-5 w-5" /> Add Friend</Button>
+            <Button onClick={() => setIsAddingFriend(true)}><UserPlus className="mr-2 h-5 w-5" /> Add Friend</Button>
         </div>
         
-        <div className="space-y-2">
-            {friends.map((friend) => {
-            const avatar = getAvatar(friend.avatarId);
-            return (
-                <Card key={friend.id} className="overflow-hidden shadow-sm hover:bg-slate-100 dark:hover:bg-neutral-900 transition-colors cursor-pointer" onClick={() => setSelectedFriend(friend)}>
-                    <CardContent className="flex items-center gap-4 p-3">
-                        <Avatar>
-                        {avatar && <AvatarImage src={avatar.imageUrl} alt={friend.name} data-ai-hint="person" />}
-                        <AvatarFallback>{friend.name.charAt(0)}</AvatarFallback>
-                        </Avatar>
-                        <div className="flex-grow">
-                            <p className="font-semibold">{friend.name}</p>
-                            <p className="text-sm text-muted-foreground">{friend.handle}</p>
-                        </div>
-                        <FriendStatusBadge status={friend.status} />
-                    </CardContent>
-                </Card>
-            );
-            })}
-        </div>
+        {friends.length > 0 ? (
+          filteredFriends.length > 0 ? (
+            <div className="space-y-2 animation-fade-in">
+                {filteredFriends.map((friend) => {
+                const avatar = getAvatar(friend.avatarId);
+                return (
+                    <Card key={friend.id} className="overflow-hidden shadow-sm hover:bg-slate-100 dark:hover:bg-neutral-900 transition-colors cursor-pointer" onClick={() => setSelectedFriend(friend)}>
+                        <CardContent className="flex items-center gap-4 p-3">
+                            <Avatar>
+                            {avatar && <AvatarImage src={avatar.imageUrl} alt={friend.name} data-ai-hint="person" />}
+                            <AvatarFallback>{friend.name.charAt(0)}</AvatarFallback>
+                            </Avatar>
+                            <div className="flex-grow">
+                                <p className="font-semibold">{friend.name}</p>
+                                <p className="text-sm text-muted-foreground">{friend.handle}</p>
+                            </div>
+                            <FriendStatusBadge status={friend.status} />
+                        </CardContent>
+                    </Card>
+                );
+                })}
+            </div>
+          ) : (
+             <div className="text-center pt-20 animation-fade-in">
+                <h3 className="text-lg font-semibold">No Results Found</h3>
+                <p className="text-muted-foreground">Your search for "{searchTerm}" did not return any results.</p>
+            </div>
+          )
+        ) : (
+             <div className="text-center pt-20 animation-fade-in">
+                <div className="inline-block p-4 bg-slate-200 dark:bg-neutral-800 rounded-full mb-4">
+                    <Users className="h-8 w-8 text-muted-foreground" />
+                </div>
+                <h3 className="text-lg font-semibold">Find Your Crew</h3>
+                <p className="text-muted-foreground max-w-xs mx-auto">Add friends to see their location on the map and share your festival experience.</p>
+                 <Button onClick={() => setIsAddingFriend(true)} className="mt-6"><UserPlus className="mr-2 h-5 w-5" /> Add Your First Friend</Button>
+            </div>
+        )}
       </div>
       <Sheet open={!!selectedFriend} onOpenChange={(isOpen) => !isOpen && setSelectedFriend(null)}>
         <SheetContent side="bottom" className="rounded-t-2xl max-h-[90%] p-0 bg-card border-none">
