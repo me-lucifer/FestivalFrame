@@ -14,7 +14,7 @@ import { Search, UserPlus, MessageCircle, Send, X, Check, Timer, Users, MessageS
 import { cn } from '@/lib/utils';
 import { Separator } from '../ui/separator';
 import { AddFriendScreen } from './add-friend-screen';
-import type { MessageBubble } from '../festival-app';
+import type { MessageBubble, Notification } from '../festival-app';
 import { formatDistanceToNow } from 'date-fns';
 
 type SharingStatusValue = 'On' | 'Off' | 'Temporary';
@@ -158,9 +158,10 @@ type SocialViewProps = {
   friends: Friend[];
   setFriends: React.Dispatch<React.SetStateAction<Friend[]>>;
   messageBubbles: MessageBubble[];
+  onAddNotification: (notification: Omit<Notification, 'id' | 'time' | 'read'>) => void;
 };
 
-export function SocialView({ friends, setFriends, messageBubbles }: SocialViewProps) {
+export function SocialView({ friends, setFriends, messageBubbles, onAddNotification }: SocialViewProps) {
   const [selectedFriend, setSelectedFriend] = useState<Friend | null>(null);
   const [isAddingFriend, setIsAddingFriend] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
@@ -198,6 +199,14 @@ export function SocialView({ friends, setFriends, messageBubbles }: SocialViewPr
   const handleAddFriend = (newFriend: Friend) => {
     setFriends(currentFriends => [...currentFriends, newFriend]);
     setIsAddingFriend(false);
+    onAddNotification({
+        category: 'friends',
+        icon: UserPlus,
+        iconBg: "bg-green-100 dark:bg-green-900",
+        iconColor: "text-green-600 dark:text-green-300",
+        title: 'New Friend Added',
+        description: `You are now friends with ${newFriend.name}.`,
+    });
   };
 
   if (isAddingFriend) {
@@ -270,7 +279,7 @@ export function SocialView({ friends, setFriends, messageBubbles }: SocialViewPr
             <>
                 <Separator />
                 <div>
-                    <h2 className="text-lg font-semibold text-center mb-4">Recent Bubbles</h2>
+                    <h2 className="text-lg font-semibold text-center mb-4 mt-4">Recent Bubbles</h2>
                     <div className="space-y-2 animation-fade-in">
                         {messageBubbles.map(bubble => (
                             <Card key={bubble.id} className="shadow-sm bg-background/70">

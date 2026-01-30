@@ -7,7 +7,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { MapPin, Layers, Search, Flag, ChevronDown, Music, Utensils, HeartPulse, Camera, Crown, DoorOpen, PersonStanding, Store, Beer, AlertTriangle } from "lucide-react";
+import { MapPin, Layers, Search, Flag, ChevronDown, Music, Utensils, HeartPulse, Camera, Crown, DoorOpen, PersonStanding, Store, Beer, AlertTriangle, MessageSquare } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { PoiCard } from "./poi-card";
 import { cn } from "@/lib/utils";
@@ -17,7 +17,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { FriendMiniCard } from "./friend-mini-card";
 import { InviteModal } from "./invite-modal";
 import type { Friend } from "./social-view";
-import type { MessageBubble, Report } from "../festival-app";
+import type { MessageBubble, Report, Notification } from "../festival-app";
 
 const mapImage = PlaceHolderImages.find(p => p.id === 'festival-map');
 
@@ -156,6 +156,7 @@ type MapViewProps = {
   onStartReport: () => void;
   submittedReport: Report | null;
   onClearSubmittedReport: () => void;
+  onAddNotification: (notification: Omit<Notification, 'id' | 'time' | 'read'>) => void;
 };
 
 function isPoi(item: POI | Friend): item is POI {
@@ -171,7 +172,8 @@ export function MapView({
     onAddBubble, 
     onStartReport,
     submittedReport,
-    onClearSubmittedReport
+    onClearSubmittedReport,
+    onAddNotification
 }: MapViewProps) {
   const [selectedItem, setSelectedItem] = useState<POI | Friend | null>(null);
   const [isLayersSheetOpen, setIsLayersSheetOpen] = useState(false);
@@ -210,6 +212,14 @@ export function MapView({
         toast({
             title: "Invite Sent!",
             description: `Your invitation has been sent to ${selectedItem.name}.`,
+        });
+        onAddNotification({
+            category: 'friends',
+            icon: MessageSquare,
+            iconBg: "bg-blue-100 dark:bg-blue-900",
+            iconColor: "text-blue-600 dark:text-blue-300",
+            title: `You invited ${selectedItem.name}`,
+            description: `Message: "${message}"`,
         });
     }
   }

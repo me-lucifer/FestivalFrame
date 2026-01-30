@@ -16,6 +16,10 @@ import { ReportStep2Screen } from './festival/report/report-step2-screen';
 import { ReportStep3Screen } from './festival/report/report-step3-screen';
 import { ReportConfirmationScreen } from './festival/report/report-confirmation-screen';
 import { ReportRateLimitScreen } from './festival/report/report-rate-limit-screen';
+import { NotificationDetailScreen } from './festival/notification-detail-screen';
+import type { LucideIcon } from 'lucide-react';
+import { Zap, Utensils, Users, UserPlus } from 'lucide-react';
+import { formatDistanceToNow } from 'date-fns';
 
 export type ReportType = 'Help Needed' | 'Crowd Danger' | 'Lost/Found';
 export type Report = {
@@ -25,7 +29,20 @@ export type Report = {
   note?: string;
   timestamp: number;
 }
-type AppScreen = 'landing' | 'continue' | 'signup' | 'profile-setup' | 'permissions' | 'main' | 'reporting-step-1' | 'reporting-step-2' | 'reporting-step-3' | 'reporting-confirmation' | 'reporting-rate-limit';
+export type NotificationCategory = 'all' | 'friends' | 'organizer' | 'safety';
+export type Notification = {
+  id: string;
+  category: Omit<NotificationCategory, 'all'>;
+  icon: LucideIcon;
+  iconBg: string;
+  iconColor: string;
+  title: string;
+  description: string;
+  time: string;
+  read: boolean;
+};
+
+type AppScreen = 'landing' | 'continue' | 'signup' | 'profile-setup' | 'permissions' | 'main' | 'reporting-step-1' | 'reporting-step-2' | 'reporting-step-3' | 'reporting-confirmation' | 'reporting-rate-limit' | 'notification-detail';
 
 export type MessageBubble = {
   id: string;
@@ -77,6 +94,53 @@ const initialFriends: Friend[] = [
   },
 ];
 
+const initialNotifications: Notification[] = [
+    {
+        id: 'noti-1',
+        category: 'organizer',
+        icon: Zap,
+        iconBg: "bg-purple-100 dark:bg-purple-900",
+        iconColor: "text-purple-600 dark:text-purple-300",
+        title: "Surprise Guest!",
+        description: "Don't miss a special guest appearance at the Main Stage in 15 minutes.",
+        time: "2m ago",
+        read: false,
+    },
+    {
+        id: 'noti-2',
+        category: 'organizer',
+        icon: Utensils,
+        iconBg: "bg-green-100 dark:bg-green-900",
+        iconColor: "text-green-600 dark:text-green-300",
+        title: "Happy Hour",
+        description: "50% off all drinks at the Oasis Bar for the next hour. Cheers!",
+        time: "30m ago",
+        read: true,
+    },
+    {
+        id: 'noti-3',
+        category: 'friends',
+        icon: UserPlus,
+        iconBg: "bg-blue-100 dark:bg-blue-900",
+        iconColor: "text-blue-600 dark:text-blue-300",
+        title: "New Friend Request",
+        description: "Charlie Green wants to be your friend.",
+        time: "45m ago",
+        read: true,
+    },
+    {
+        id: 'noti-4',
+        category: 'organizer',
+        icon: Zap,
+        iconBg: "bg-purple-100 dark:bg-purple-900",
+        iconColor: "text-purple-600 dark:text-purple-300",
+        title: "Schedule Change",
+        description: "DJ Lumina will now be playing at 10 PM instead of 9 PM at the Neon Garden.",
+        time: "1h ago",
+        read: true,
+    },
+];
+
 export function FestivalApp() {
   const [screen, setScreen] = useState<AppScreen>('landing');
   const [activeTab, setActiveTab] = useState<Tab>('map');
@@ -87,6 +151,10 @@ export function FestivalApp() {
   const [reportInProgress, setReportInProgress] = useState<Partial<Report>>({});
   const [submittedReport, setSubmittedReport] = useState<Report | null>(null);
   const [lastReportTimestamp, setLastReportTimestamp] = useState<number | null>(null);
+  const [notifications, setNotifications] = useState<Notification[]>(initialNotifications);
+  const [selectedNotification, setSelectedNotification] = useState<Notification | null>(null);
+  
+  const unreadNotificationCount = useMemo(() => notifications.filter(n => !n.read).length, [notifications]);
 
   const handleToggleFavorite = (poiId: string) => {
     setFavoritedPois(prev => {
@@ -108,6 +176,16 @@ export function FestivalApp() {
       timestamp: Date.now(),
     };
     setMessageBubbles(prev => [newBubble, ...prev].slice(0, 5));
+  };
+
+  const handleAddNotification = (notification: Omit<Notification, 'id' | 'time' | 'read'>) => {
+    const newNotification: Notification = {
+      ...notification,
+      id: `noti-${Date.now()}`,
+      time: formatDistanceToNow(new Date(), { addSuffix: true }),
+      read: false,
+    };
+    setNotifications(prev => [newNotification, ...prev]);
   };
   
   const handleStartReport = () => {
@@ -142,6 +220,21 @@ export function FestivalApp() {
       setScreen('reporting-confirmation');
   }
 
+  const handleSelectNotification = (notification: Notification) => {
+    setSelectedNotification(notification);
+    setNotifications(prev => prev.map(n => n.id === notification.id ? { ...n, read: true } : n));
+    setScreen('notification-detail');
+  };
+
+  const handleMarkAllAsRead = () => {
+    setNotifications(prev => prev.map(n => ({...n, read: true})));
+  };
+
+  const handleBackFromNotificationDetail = () => {
+    setSelectedNotification(null);
+    setScreen('main');
+  };
+
   const mainAppContent = useMemo(() => {
     switch (activeTab) {
       case 'map':
@@ -155,11 +248,21 @@ export function FestivalApp() {
           onStartReport={handleStartReport}
           submittedReport={submittedReport}
           onClearSubmittedReport={() => setSubmittedReport(null)}
+          onAddNotification={handleAddNotification}
         />;
       case 'social':
-        return <SocialView friends={friends} setFriends={setFriends} messageBubbles={messageBubbles} />;
+        return <SocialView 
+          friends={friends} 
+          setFriends={setFriends} 
+          messageBubbles={messageBubbles} 
+          onAddNotification={handleAddNotification}
+        />;
       case 'notifications':
-        return <NotificationsView />;
+        return <NotificationsView 
+          notifications={notifications}
+          onSelectNotification={handleSelectNotification}
+          onMarkAllAsRead={handleMarkAllAsRead}
+        />;
       case 'profile':
         return <ProfileView />;
       default:
@@ -173,9 +276,10 @@ export function FestivalApp() {
           onStartReport={handleStartReport}
           submittedReport={submittedReport}
           onClearSubmittedReport={() => setSubmittedReport(null)}
+          onAddNotification={handleAddNotification}
         />;
     }
-  }, [activeTab, isLocationPermissionGranted, favoritedPois, friends, messageBubbles, submittedReport]);
+  }, [activeTab, isLocationPermissionGranted, favoritedPois, friends, messageBubbles, submittedReport, notifications]);
   
   const content = useMemo(() => {
     switch (screen) {
@@ -233,19 +337,24 @@ export function FestivalApp() {
             onBackToMap={() => setScreen('main')}
             lastReportTimestamp={lastReportTimestamp!}
         />;
+       case 'notification-detail':
+        return <NotificationDetailScreen
+            notification={selectedNotification!}
+            onBack={handleBackFromNotificationDetail}
+        />
       case 'main':
         return (
           <div className="flex flex-col h-full bg-white dark:bg-neutral-900">
             <div key={activeTab} className="flex-grow overflow-y-auto animation-fade-in">
               {mainAppContent}
             </div>
-            <BottomTabBar activeTab={activeTab} setActiveTab={setActiveTab} />
+            <BottomTabBar activeTab={activeTab} setActiveTab={setActiveTab} unreadNotifications={unreadNotificationCount} />
           </div>
         );
       default:
         return <LandingScreen onEnter={() => setScreen('continue')} />;
     }
-  }, [screen, activeTab, mainAppContent, lastReportTimestamp]);
+  }, [screen, activeTab, mainAppContent, lastReportTimestamp, selectedNotification, unreadNotificationCount]);
 
   return content;
 }

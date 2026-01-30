@@ -22,9 +22,10 @@ const TABS: TabItem[] = [
 type BottomTabBarProps = {
   activeTab: Tab;
   setActiveTab: Dispatch<SetStateAction<Tab>>;
+  unreadNotifications: number;
 };
 
-export function BottomTabBar({ activeTab, setActiveTab }: BottomTabBarProps) {
+export function BottomTabBar({ activeTab, setActiveTab, unreadNotifications }: BottomTabBarProps) {
   return (
     <div className="flex justify-around items-center h-24 bg-card/80 backdrop-blur-lg border-t border-border/50 pb-4 shadow-[0_-5px_15px_-5px_rgba(0,0,0,0.05)]">
       {TABS.map((tab) => (
@@ -38,7 +39,12 @@ export function BottomTabBar({ activeTab, setActiveTab }: BottomTabBarProps) {
           )}
           aria-label={tab.label}
         >
-          <tab.icon className={cn("h-6 w-6 transition-transform", { "scale-110": activeTab === tab.id })} />
+          <div className="relative">
+            <tab.icon className={cn("h-6 w-6 transition-transform", { "scale-110": activeTab === tab.id })} />
+            {tab.id === 'notifications' && unreadNotifications > 0 && (
+                <span className="absolute top-0 right-0 block h-2.5 w-2.5 rounded-full bg-destructive ring-2 ring-card" />
+            )}
+          </div>
           <span className={cn("text-xs font-medium", { "font-bold": activeTab === tab.id })}>
             {tab.label}
           </span>
