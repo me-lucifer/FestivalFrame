@@ -18,11 +18,28 @@ export function FestivalApp() {
   const [screen, setScreen] = useState<AppScreen>('landing');
   const [activeTab, setActiveTab] = useState<Tab>('map');
   const [isLocationPermissionGranted, setIsLocationPermissionGranted] = useState(false);
+  const [favoritedPois, setFavoritedPois] = useState<Set<string>>(new Set());
+
+  const handleToggleFavorite = (poiId: string) => {
+    setFavoritedPois(prev => {
+      const newFavorites = new Set(prev);
+      if (newFavorites.has(poiId)) {
+        newFavorites.delete(poiId);
+      } else {
+        newFavorites.add(poiId);
+      }
+      return newFavorites;
+    });
+  };
 
   const mainAppContent = useMemo(() => {
     switch (activeTab) {
       case 'map':
-        return <MapView isLocationPermissionGranted={isLocationPermissionGranted} />;
+        return <MapView 
+          isLocationPermissionGranted={isLocationPermissionGranted}
+          favoritedPois={favoritedPois}
+          onToggleFavorite={handleToggleFavorite}
+        />;
       case 'social':
         return <SocialView />;
       case 'notifications':
@@ -30,9 +47,13 @@ export function FestivalApp() {
       case 'profile':
         return <ProfileView />;
       default:
-        return <MapView isLocationPermissionGranted={isLocationPermissionGranted} />;
+        return <MapView 
+          isLocationPermissionGranted={isLocationPermissionGranted}
+          favoritedPois={favoritedPois}
+          onToggleFavorite={handleToggleFavorite}
+        />;
     }
-  }, [activeTab, isLocationPermissionGranted]);
+  }, [activeTab, isLocationPermissionGranted, favoritedPois]);
   
   const content = useMemo(() => {
     switch (screen) {

@@ -59,6 +59,24 @@
       "description": "The main stage at a music festival",
       "imageUrl": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxtdXNpYyUyMGZlc3RpdmFsJTIwc3RhZ2V8ZW58MHx8fHwxNzY5NzYxMjU4fDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "festival stage"
+    },
+    {
+      "id": "poi-bar",
+      "description": "A festival bar at night",
+      "imageUrl": "https://images.unsplash.com/photo-1573437254207-6a1e317e883a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxmZXN0aXZhbCUyMGJhcnxlbnwwfHx8fDE3Njk4NDE4MjV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "festival bar"
+    },
+    {
+      "id": "poi-vip",
+      "description": "A VIP lounge area at a festival",
+      "imageUrl": "https://images.unsplash.com/photo-1629819420612-8a3a098877b0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHx2aXAlMjBsb3VuZ2V8ZW58MHx8fHwxNzY5ODQxODU4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "vip lounge"
+    },
+    {
+      "id": "poi-photo-spot",
+      "description": "A designated photo spot at a festival",
+      "imageUrl": "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxmZXN0aXZhbCUyMHBob3RvJTIwYm9vdGh8ZW58MHx8fHwxNzY5ODQxODg1fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "festival photo"
     }
   ]
 }
