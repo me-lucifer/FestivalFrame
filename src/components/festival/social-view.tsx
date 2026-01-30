@@ -1,84 +1,265 @@
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Heart, MessageCircle, Send } from "lucide-react";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
+'use client';
 
-const socialPosts = [
+import { useState, useMemo, useEffect } from 'react';
+import { Card, CardContent } from "@/components/ui/card";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import { Sheet, SheetContent } from '@/components/ui/sheet';
+import { Label } from '@/components/ui/label';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { PlaceHolderImages, type ImagePlaceholder } from "@/lib/placeholder-images";
+import { Search, UserPlus, MessageCircle, Send, X, Check, Timer } from "lucide-react";
+import { cn } from '@/lib/utils';
+import { Separator } from '../ui/separator';
+
+type SharingStatusValue = 'On' | 'Off' | 'Temporary';
+type SharingStatus = {
+  status: SharingStatusValue;
+  expires?: number; // timestamp
+};
+
+export type Friend = {
+  id: string;
+  name: string;
+  handle: string;
+  avatarId: string;
+  status: SharingStatus;
+};
+
+const initialFriends: Friend[] = [
   {
-    user: "Alex Domingo",
+    id: 'friend-1',
+    name: "Alex Domingo",
     handle: "@alexd",
-    time: "2m ago",
     avatarId: "social-avatar-1",
-    content: "The main stage is absolutely electric! 🔥 #SynergyFest2024",
-    likes: 128,
-    comments: 12,
+    status: { status: 'On' },
   },
   {
-    user: "Maria Chen",
+    id: 'friend-2',
+    name: "Maria Chen",
     handle: "@mariachen",
-    time: "15m ago",
     avatarId: "social-avatar-2",
-    content: "Has anyone tried the tacos from the 'Cosmic Cantina' truck? They are out of this world! 🌮🚀",
-    likes: 74,
-    comments: 23,
+    status: { status: 'Temporary', expires: Date.now() + 1000 * 60 * 45 }, // 45 minutes from now
   },
   {
-    user: "Sam Jones",
+    id: 'friend-3',
+    name: "Sam Jones",
     handle: "@samj",
-    time: "45m ago",
     avatarId: "social-avatar-3",
-    content: "Lost my sunglasses near the Ferris wheel. If you find a pair of blue Ray-Bans, please let me know! 🙏",
-    likes: 33,
-    comments: 8,
+    status: { status: 'Off' },
   },
   {
-    user: "Alex Domingo",
-    handle: "@alexd",
-    time: "1h ago",
-    avatarId: "social-avatar-1",
-    content: "Sunset set from DJ Chromatic was pure magic. What a vibe.",
-    likes: 256,
-    comments: 45,
+    id: 'friend-4',
+    name: "Jessie Lee",
+    handle: "@jesslee",
+    avatarId: "social-avatar-4",
+    status: { status: 'On' },
+  },
+    {
+    id: 'friend-5',
+    name: "Tom Williams",
+    handle: "@tomw",
+    avatarId: "social-avatar-5",
+    status: { status: 'Off' },
   },
 ];
 
-const getAvatar = (id: string) => PlaceHolderImages.find(p => p.id === id);
+const getAvatar = (id: string): ImagePlaceholder | undefined => PlaceHolderImages.find(p => p.id === id);
+
+function Countdown({ expires }: { expires: number }) {
+  const calculateTimeLeft = () => {
+    const difference = expires - Date.now();
+    let timeLeft: {minutes?: number, seconds?: number} = {};
+
+    if (difference > 0) {
+      timeLeft = {
+        minutes: Math.floor((difference / 1000 / 60) % 60),
+      };
+    }
+    return timeLeft;
+  };
+
+  const [timeLeft, setTimeLeft] = useState(calculateTimeLeft());
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setTimeLeft(calculateTimeLeft());
+    }, 1000 * 30); // update every 30s
+    return () => clearTimeout(timer);
+  });
+
+  if (timeLeft.minutes && timeLeft.minutes > 0) {
+    return <>{timeLeft.minutes}m left</>
+  }
+
+  return <span>Ending soon</span>;
+}
+
+
+function FriendStatusBadge({ status }: { status: SharingStatus }) {
+  if (status.status === 'On') {
+    return <Badge variant="secondary" className="bg-green-100 text-green-800 border-green-200">Sharing</Badge>;
+  }
+  if (status.status === 'Off') {
+    return <Badge variant="outline">Not Sharing</Badge>;
+  }
+  if (status.status === 'Temporary' && status.expires) {
+    return (
+      <Badge variant="secondary" className="bg-blue-100 text-blue-800 border-blue-200">
+        <Timer className="w-3 h-3 mr-1" />
+        <Countdown expires={status.expires} />
+      </Badge>
+    );
+  }
+  return null;
+}
+
+function FriendDetailSheet({ friend, onStatusChange, onClose }: { friend: Friend, onStatusChange: (status: SharingStatusValue) => void, onClose: () => void }) {
+    const avatar = getAvatar(friend.avatarId);
+
+    const handleSharingChange = (value: SharingStatusValue) => {
+        onStatusChange(value);
+    }
+    
+    return (
+        <div className="flex flex-col h-full">
+            <div className="p-6 flex flex-col items-center gap-4 bg-slate-50 dark:bg-neutral-800 -mx-6 -mt-6">
+                <Avatar className="w-24 h-24 border-4 border-white dark:border-neutral-900 shadow-lg">
+                    {avatar && <AvatarImage src={avatar.imageUrl} alt={friend.name} data-ai-hint="person" />}
+                    <AvatarFallback>{friend.name.charAt(0)}</AvatarFallback>
+                </Avatar>
+                <div className="text-center">
+                    <h2 className="text-2xl font-bold">{friend.name}</h2>
+                    <p className="text-muted-foreground">{friend.handle}</p>
+                </div>
+            </div>
+            
+            <div className="p-6 space-y-6">
+                 <div className="flex gap-2">
+                    <Button className="w-full" size="lg"><MessageCircle className="mr-2 h-5 w-5" /> Message</Button>
+                    <Button variant="outline" size="lg" className="w-full"><Send className="mr-2 h-5 w-5" /> Invite Here</Button>
+                </div>
+
+                <Separator />
+
+                <div>
+                    <Label className="text-base font-semibold">Location Sharing</Label>
+                    <p className="text-sm text-muted-foreground mb-4">Choose what {friend.name} can see.</p>
+                    <RadioGroup defaultValue={friend.status.status} onValueChange={handleSharingChange} className="gap-3">
+                         <Label htmlFor="sharing-on" className="flex items-center justify-between p-4 bg-slate-100 dark:bg-neutral-800 rounded-lg border cursor-pointer has-[:checked]:bg-primary/10 has-[:checked]:border-primary dark:has-[:checked]:border-primary/50">
+                            <div className="flex items-center gap-3">
+                                <Check className="w-5 h-5 text-green-600" />
+                                <div>
+                                    <p className="font-semibold">Sharing On</p>
+                                    <p className="text-xs text-muted-foreground">Always share your location.</p>
+                                </div>
+                            </div>
+                            <RadioGroupItem value="On" id="sharing-on" />
+                        </Label>
+                         <Label htmlFor="sharing-temp" className="flex items-center justify-between p-4 bg-slate-100 dark:bg-neutral-800 rounded-lg border cursor-pointer has-[:checked]:bg-primary/10 has-[:checked]:border-primary dark:has-[:checked]:border-primary/50">
+                            <div className="flex items-center gap-3">
+                                <Timer className="w-5 h-5 text-blue-600" />
+                                <div>
+                                    <p className="font-semibold">Share for 1 Hour</p>
+                                     <p className="text-xs text-muted-foreground">Share for a limited time.</p>
+                                </div>
+                            </div>
+                            <RadioGroupItem value="Temporary" id="sharing-temp" />
+                        </Label>
+                         <Label htmlFor="sharing-off" className="flex items-center justify-between p-4 bg-slate-100 dark:bg-neutral-800 rounded-lg border cursor-pointer has-[:checked]:bg-primary/10 has-[:checked]:border-primary dark:has-[:checked]:border-primary/50">
+                            <div className="flex items-center gap-3">
+                               <X className="w-5 h-5 text-red-600" />
+                                <div>
+                                    <p className="font-semibold">Sharing Off</p>
+                                     <p className="text-xs text-muted-foreground">Stop sharing your location.</p>
+                                </div>
+                            </div>
+                            <RadioGroupItem value="Off" id="sharing-off" />
+                        </Label>
+                    </RadioGroup>
+                </div>
+            </div>
+             <div className="mt-auto p-6 -mb-6">
+                <Button variant="secondary" className="w-full" onClick={onClose}>Done</Button>
+            </div>
+        </div>
+    );
+}
 
 export function SocialView() {
+  const [friends, setFriends] = useState<Friend[]>(initialFriends);
+  const [selectedFriend, setSelectedFriend] = useState<Friend | null>(null);
+
+  const handleStatusChange = (friendId: string, newStatusValue: SharingStatusValue) => {
+    setFriends(currentFriends => currentFriends.map(f => {
+      if (f.id === friendId) {
+        const newStatus: SharingStatus = { status: newStatusValue };
+        if (newStatusValue === 'Temporary') {
+          newStatus.expires = Date.now() + 1000 * 60 * 60; // 1 hour from now
+        }
+        return { ...f, status: newStatus };
+      }
+      return f;
+    }));
+    
+    setSelectedFriend(prev => {
+        if (!prev) return null;
+        const newStatus: SharingStatus = { status: newStatusValue };
+        if (newStatusValue === 'Temporary') {
+          newStatus.expires = Date.now() + 1000 * 60 * 60;
+        }
+        return {...prev, status: newStatus};
+    });
+  };
+
+
   return (
     <div className="bg-slate-50 dark:bg-neutral-950 min-h-full">
       <header className="sticky top-0 z-10 p-4 bg-background/80 backdrop-blur-sm border-b">
-        <h1 className="text-xl font-bold text-center">Social Feed</h1>
+        <h1 className="text-xl font-bold text-center">Friends</h1>
       </header>
+
       <div className="p-4 space-y-4">
-        {socialPosts.map((post, index) => {
-          const avatar = getAvatar(post.avatarId);
-          return (
-            <Card key={index} className="overflow-hidden shadow-sm">
-              <CardHeader className="flex flex-row items-center gap-4 p-4">
-                <Avatar>
-                  {avatar && <AvatarImage src={avatar.imageUrl} alt={post.user} data-ai-hint="person" />}
-                  <AvatarFallback>{post.user.charAt(0)}</AvatarFallback>
-                </Avatar>
-                <div className="flex-grow">
-                  <p className="font-semibold">{post.user}</p>
-                  <p className="text-sm text-muted-foreground">{post.handle} · {post.time}</p>
-                </div>
-              </CardHeader>
-              <CardContent className="px-4 pb-4 space-y-4">
-                <p className="text-foreground/90">{post.content}</p>
-                <div className="flex justify-between items-center text-muted-foreground pt-2 border-t">
-                  <div className="flex items-center gap-4">
-                    <button className="flex items-center gap-1.5 hover:text-red-500 transition-colors"><Heart className="w-4 h-4" /> {post.likes}</button>
-                    <button className="flex items-center gap-1.5 hover:text-primary transition-colors"><MessageCircle className="w-4 h-4" /> {post.comments}</button>
-                  </div>
-                  <button className="hover:text-primary transition-colors"><Send className="w-4 h-4" /></button>
-                </div>
-              </CardContent>
-            </Card>
-          );
-        })}
+        <div className="flex gap-2">
+            <div className="relative flex-grow">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                <Input placeholder="Search friends..." className="pl-10" />
+            </div>
+            <Button><UserPlus className="mr-2 h-5 w-5" /> Add Friend</Button>
+        </div>
+        
+        <div className="space-y-2">
+            {friends.map((friend) => {
+            const avatar = getAvatar(friend.avatarId);
+            return (
+                <Card key={friend.id} className="overflow-hidden shadow-sm hover:bg-slate-100 dark:hover:bg-neutral-900 transition-colors cursor-pointer" onClick={() => setSelectedFriend(friend)}>
+                    <CardContent className="flex items-center gap-4 p-3">
+                        <Avatar>
+                        {avatar && <AvatarImage src={avatar.imageUrl} alt={friend.name} data-ai-hint="person" />}
+                        <AvatarFallback>{friend.name.charAt(0)}</AvatarFallback>
+                        </Avatar>
+                        <div className="flex-grow">
+                            <p className="font-semibold">{friend.name}</p>
+                            <p className="text-sm text-muted-foreground">{friend.handle}</p>
+                        </div>
+                        <FriendStatusBadge status={friend.status} />
+                    </CardContent>
+                </Card>
+            );
+            })}
+        </div>
       </div>
+      <Sheet open={!!selectedFriend} onOpenChange={(isOpen) => !isOpen && setSelectedFriend(null)}>
+        <SheetContent side="bottom" className="rounded-t-2xl max-h-[90%] p-0 bg-card border-none">
+            {selectedFriend && <FriendDetailSheet 
+                friend={selectedFriend}
+                onClose={() => setSelectedFriend(null)}
+                onStatusChange={(newStatus) => handleStatusChange(selectedFriend.id, newStatus)}
+            />}
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }
